@@ -9,6 +9,10 @@ import type {
   TaksitSahibi,
   TaksitKategori,
 } from "@/domain/taksitTypes";
+import {
+  bugununTarihiISO,
+  satinAlmaEkstredenSonraMi,
+} from "@/storage/taksitStorage";
 
 interface TaksitModalProps {
   isOpen: boolean;
@@ -46,6 +50,8 @@ export function TaksitModal({
   const [aylikTutar, setAylikTutar] = useState("");
   const [sahip, setSahip] = useState<TaksitSahibi>("mert");
   const [kategori, setKategori] = useState<TaksitKategori>("elektronik");
+  const [satinAlmaTarihi, setSatinAlmaTarihi] = useState("");
+  const [sonrakiAyBaslayacak, setSonrakiAyBaslayacak] = useState(false);
   const [notlar, setNotlar] = useState("");
 
   useEffect(() => {
@@ -63,17 +69,25 @@ export function TaksitModal({
         setAylikTutar(String(editingTaksit.aylikTutar));
         setSahip(editingTaksit.sahip);
         setKategori(editingTaksit.kategori || "elektronik");
+        setSatinAlmaTarihi(editingTaksit.satinAlmaTarihi || "");
+        setSonrakiAyBaslayacak(Boolean(editingTaksit.sonrakiAyBaslayacak));
         setNotlar(editingTaksit.notlar || "");
       } else {
-        const initialKart = defaultKartId || (kartlar.length > 0 ? kartlar[0].id : "");
-        setKartId(initialKart);
+        const initialKartId = defaultKartId || (kartlar.length > 0 ? kartlar[0].id : "");
+        const initialKartObj = kartlar.find((k) => k.id === initialKartId);
+        const todayISO = bugununTarihiISO();
+        setKartId(initialKartId);
         setUrunAdi("");
         setToplamTutar("");
         setToplamTaksit("6");
         setOdenenTaksit("0");
         setAylikTutar("");
-        setSahip("mert");
+        setSahip(initialKartObj ? initialKartObj.kartSahibi : "mert");
         setKategori("elektronik");
+        setSatinAlmaTarihi(todayISO);
+        setSonrakiAyBaslayacak(
+          satinAlmaEkstredenSonraMi(todayISO, initialKartObj?.ekstreGunu)
+        );
         setNotlar("");
       }
     }
@@ -141,11 +155,16 @@ export function TaksitModal({
       aylikTutar: monthly,
       sahip,
       kategori,
+      satinAlmaTarihi: satinAlmaTarihi || undefined,
+      sonrakiAyBaslayacak: paid === 0 && sonrakiAyBaslayacak ? true : undefined,
       notlar: notlar.trim() || undefined,
     });
 
     onClose();
   };
+
+  const seciliKart = kartlar.find((k) => k.id === kartId);
+  const odenenSayisiNum = parseInt(odenenTaksit, 10) || 0;
 
   return createPortal(
     <div
@@ -202,6 +221,11 @@ export function TaksitModal({
                   if (selectedKart && !editingTaksit) {
                     setSahip(selectedKart.kartSahibi);
                   }
+                  if (odenenSayisiNum === 0 && satinAlmaTarihi) {
+                    setSonrakiAyBaslayacak(
+                      satinAlmaEkstredenSonraMi(satinAlmaTarihi, selectedKart?.ekstreGunu)
+                    );
+                  }
                 }}
                 className="field font-medium"
               >
@@ -227,6 +251,50 @@ export function TaksitModal({
               placeholder="örn: iPhone 16 Pro, Dyson Süpürge, Kış Lastiği..."
               className="field"
             />
+          </div>
+
+          {/* Satın Alma Tarihi */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <label className="text-xs font-bold text-foreground block">
+                Satın Alma Tarihi
+              </label>
+              {seciliKart && (
+                <span className="text-[11px] text-muted">
+                  Kart ekstre kesimi: Ayın {seciliKart.ekstreGunu}&apos;i
+                </span>
+              )}
+            </div>
+            <input
+              type="date"
+              value={satinAlmaTarihi}
+              onChange={(e) => {
+                const nextDate = e.target.value;
+                setSatinAlmaTarihi(nextDate);
+                if (odenenSayisiNum === 0) {
+                  setSonrakiAyBaslayacak(
+                    satinAlmaEkstredenSonraMi(nextDate, seciliKart?.ekstreGunu)
+                  );
+                }
+              }}
+              className="field font-medium"
+            />
+            {sonrakiAyBaslayacak && (
+              <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-2">
+                ⏳ Satın alma tarihi bu ayın ekstre kesiminden (ayın{" "}
+                {seciliKart?.ekstreGunu ?? "?"}&apos;i) sonra olduğu için taksitlendirme sonraki ay başlayacak.
+              </p>
+            )}
+            <label className="inline-flex items-center gap-2 text-xs text-muted hover:text-foreground cursor-pointer select-none pt-0.5">
+              <input
+                type="checkbox"
+                checked={sonrakiAyBaslayacak}
+                disabled={odenenSayisiNum > 0}
+                onChange={(e) => setSonrakiAyBaslayacak(e.target.checked)}
+                className="rounded border-border accent-primary cursor-pointer disabled:opacity-40"
+              />
+              <span>Taksitlendirme sonraki ay başlasın</span>
+            </label>
           </div>
 
           {/* Tutar & Taksit Sayısı */}
@@ -293,7 +361,13 @@ export function TaksitModal({
                 min={0}
                 max={parseInt(toplamTaksit, 10) || 1}
                 value={odenenTaksit}
-                onChange={(e) => setOdenenTaksit(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setOdenenTaksit(val);
+                  if ((parseInt(val, 10) || 0) > 0) {
+                    setSonrakiAyBaslayacak(false);
+                  }
+                }}
                 className="flex-1 accent-primary cursor-pointer"
               />
               <input
@@ -301,7 +375,13 @@ export function TaksitModal({
                 min={0}
                 max={parseInt(toplamTaksit, 10) || 1}
                 value={odenenTaksit}
-                onChange={(e) => setOdenenTaksit(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setOdenenTaksit(val);
+                  if ((parseInt(val, 10) || 0) > 0) {
+                    setSonrakiAyBaslayacak(false);
+                  }
+                }}
                 className="w-16 field text-center font-bold"
               />
             </div>

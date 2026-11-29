@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "@/components/ui/Icons";
 import type { TaksitKarti, TaksitKalemi } from "@/domain/taksitTypes";
@@ -53,14 +53,26 @@ export function TaksitAktarimModal({
   const [seciliKartId, setSeciliKartId] = useState<string>("tum");
   const [isDone, setIsDone] = useState(false);
   const [hasBackup, setHasBackup] = useState(false);
+  const [showButtonSuccess, setShowButtonSuccess] = useState(false);
+  const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setMounted(true);
+    return () => {
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
     if (isOpen) {
       setIsDone(false);
+      setShowButtonSuccess(false);
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+        successTimerRef.current = null;
+      }
       setSeciliKartId(initialKartId || "tum");
     }
   }, [isOpen, initialKartId]);
@@ -97,8 +109,12 @@ export function TaksitAktarimModal({
         const buKartTaksitleri = taksitler.filter((t) => {
           if (t.kartId !== k.id) return false;
           if (isArtiBir) {
+            if (t.sonrakiAyBaslayacak) {
+              return t.odenenTaksit < t.toplamTaksit;
+            }
             return t.toplamTaksit - t.odenenTaksit > 1;
           }
+          if (t.sonrakiAyBaslayacak) return false;
           return t.odenenTaksit < t.toplamTaksit;
         });
 
@@ -158,6 +174,14 @@ export function TaksitAktarimModal({
     const res = taksitleriAyaAktar(hedefAy, aktarilacakKartlar, taksitler, aktarimModu);
     setIsDone(true);
     setHasBackup(true);
+    setShowButtonSuccess(true);
+    if (successTimerRef.current) {
+      clearTimeout(successTimerRef.current);
+    }
+    successTimerRef.current = setTimeout(() => {
+      setShowButtonSuccess(false);
+      successTimerRef.current = null;
+    }, 3000);
     if (onSuccess) {
       const ekMesaj = aktarimModu === "arti_bir" ? " (+1 artırılmış olarak)" : "";
       const kartBilgisi =
@@ -175,6 +199,11 @@ export function TaksitAktarimModal({
     if (basarili) {
       setHasBackup(false);
       setIsDone(false);
+      setShowButtonSuccess(false);
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+        successTimerRef.current = null;
+      }
       if (onSuccess) {
         onSuccess(`${formatAyLabel(hedefAy)} bütçesindeki son taksit aktarımı geri alındı.`);
       }
@@ -500,11 +529,15 @@ export function TaksitAktarimModal({
             type="button"
             onClick={handleAktar}
             disabled={previewData.kartDetaylari.length === 0}
-            className="primary-button px-4 sm:px-5 py-2.5 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed justify-center text-center"
+            className={`primary-button px-4 sm:px-5 py-2.5 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed justify-center text-center transition-colors ${
+              showButtonSuccess ? "!bg-emerald-600 hover:!bg-emerald-600 !border-emerald-600 text-white" : ""
+            }`}
           >
-            <span>📥</span>
+            <span>{showButtonSuccess ? "✅" : "📥"}</span>
             <span className="truncate">
-              {seciliKartId === "tum"
+              {showButtonSuccess
+                ? "Bütçe aktarımı başarılı"
+                : seciliKartId === "tum"
                 ? `${formatAyLabel(hedefAy)} Bütçesine ${aktarimModu === "arti_bir" ? "+1 Artırarak " : ""}Toplu Aktar`
                 : `"${previewData.kartDetaylari[0]?.kart.ad || "Kartı"}" ${formatAyLabel(hedefAy)} Bütçesine Aktar`}
             </span>

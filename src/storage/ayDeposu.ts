@@ -162,8 +162,12 @@ export function taksitleriAyaAktar(
     const buKartaAitTaksitler = taksitler.filter((t) => {
       if (t.kartId !== kart.id) return false
       if (isArtiBir) {
+        if (t.sonrakiAyBaslayacak) {
+          return t.odenenTaksit < t.toplamTaksit
+        }
         return t.toplamTaksit - t.odenenTaksit > 1
       }
+      if (t.sonrakiAyBaslayacak) return false
       return t.odenenTaksit < t.toplamTaksit
     })
     if (buKartaAitTaksitler.length === 0) continue
@@ -176,7 +180,11 @@ export function taksitleriAyaAktar(
     const bireyselKalemler = buKartaAitTaksitler
       .filter((t) => t.sahip === 'mert' || t.sahip === 'havsa')
       .map((t) => {
-        const kacinci = isArtiBir ? t.odenenTaksit + 2 : t.odenenTaksit + 1
+        const kacinci = isArtiBir
+          ? t.sonrakiAyBaslayacak
+            ? t.odenenTaksit + 1
+            : t.odenenTaksit + 2
+          : t.odenenTaksit + 1
         return {
           id: `taksit-sync-${t.id}`,
           kullaniciId: t.sahip as import('../domain/haneGiderTypes').KullaniciId,

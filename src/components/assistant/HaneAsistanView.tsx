@@ -210,7 +210,16 @@ function getSpeechRecognitionConstructor(): (new () => SpeechRecognitionLike) | 
   return typeof ctor === "function" ? (ctor as new () => SpeechRecognitionLike) : null;
 }
 
-export function HaneAsistanView() {
+interface HaneAsistanViewProps {
+  variant?: "page" | "widget";
+  onClose?: () => void;
+}
+
+export function HaneAsistanView({
+  variant = "page",
+  onClose,
+}: HaneAsistanViewProps = {}) {
+  const isWidget = variant === "widget";
   const {
     activeProfile,
     activeProfileId,
@@ -883,6 +892,9 @@ export function HaneAsistanView() {
                       {status === "applied" && (
                         <Link
                           href={act.targetHref || modMeta.href}
+                          onClick={() => {
+                            if (isWidget) onClose?.();
+                          }}
                           className="text-xs font-medium text-primary hover:underline inline-flex items-center gap-1 py-1"
                         >
                           <span>{modMeta.label} sayfasında gör</span>
@@ -901,11 +913,25 @@ export function HaneAsistanView() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100dvh-108px)] lg:h-[calc(100dvh-80px)] min-h-[480px] rounded-2xl border border-border bg-surface overflow-hidden">
+    <div
+      className={
+        isWidget
+          ? "flex flex-col h-full min-h-0 rounded-2xl border border-border-strong bg-surface shadow-2xl overflow-hidden"
+          : "flex flex-col h-[calc(100dvh-108px)] lg:h-[calc(100dvh-80px)] min-h-[480px] rounded-2xl border border-border bg-surface overflow-hidden"
+      }
+    >
       {/* Sade Üst Bar */}
-      <header className="flex items-center justify-between gap-2 px-4 py-3 sm:px-5 sm:py-3.5 border-b border-border bg-surface shrink-0">
+      <header
+        className={`flex items-center justify-between gap-2 border-b border-border bg-surface shrink-0 ${
+          isWidget ? "px-3.5 py-2.5" : "px-4 py-3 sm:px-5 sm:py-3.5"
+        }`}
+      >
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <h1 className="text-base sm:text-xl font-semibold text-foreground tracking-tight truncate">
+          <h1
+            className={`font-semibold text-foreground tracking-tight truncate ${
+              isWidget ? "text-sm sm:text-base" : "text-base sm:text-xl"
+            }`}
+          >
             Hane Asistan
           </h1>
           <button
@@ -926,7 +952,9 @@ export function HaneAsistanView() {
             <button
               type="button"
               onClick={() => setShowHistory((s) => !s)}
-              className={`flex h-10 items-center gap-1.5 rounded-xl border px-2.5 sm:px-3 text-xs font-medium transition-colors cursor-pointer ${
+              className={`flex items-center gap-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+                isWidget ? "h-8 px-2" : "h-10 px-2.5 sm:px-3"
+              } ${
                 showHistory
                   ? "bg-accent border-border-lavender text-foreground"
                   : "bg-surface border-border text-foreground-secondary hover:text-foreground hover:border-border-strong"
@@ -935,10 +963,12 @@ export function HaneAsistanView() {
               title={showHistory ? "Geçmişi gizle" : "Geçmişi göster"}
             >
               <HistoryIcon className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">
-                {showHistory ? "Geçmişi gizle" : "Geçmişi göster"}
-              </span>
-              <span className="sm:hidden tabular-nums text-xs">
+              {!isWidget && (
+                <span className="hidden sm:inline">
+                  {showHistory ? "Geçmişi gizle" : "Geçmişi göster"}
+                </span>
+              )}
+              <span className={`${isWidget ? "" : "sm:hidden "}tabular-nums text-xs`}>
                 {savedHistory.length}
               </span>
             </button>
@@ -948,7 +978,9 @@ export function HaneAsistanView() {
             <button
               type="button"
               onClick={handleClearChat}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-muted hover:text-rose-600 hover:border-border-strong transition-colors cursor-pointer"
+              className={`flex items-center justify-center rounded-xl border border-border bg-surface text-muted hover:text-rose-600 hover:border-border-strong transition-colors cursor-pointer ${
+                isWidget ? "h-8 w-8" : "h-10 w-10"
+              }`}
               aria-label="Sohbeti ve geçmişi temizle"
               title="Sohbeti ve geçmişi temizle"
             >
@@ -959,36 +991,87 @@ export function HaneAsistanView() {
           <button
             type="button"
             onClick={() => setIsSettingsOpen(true)}
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:border-border-strong transition-colors cursor-pointer"
+            className={`relative flex items-center justify-center rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:border-border-strong transition-colors cursor-pointer ${
+              isWidget ? "h-8 w-8" : "h-10 w-10"
+            }`}
             aria-label="Asistan ayarları"
             title="Asistan ayarları"
           >
             <SettingsIcon className="h-4 w-4" />
             {!hasApiKey && (
               <span
-                className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-amber-500"
+                className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-amber-500"
                 aria-hidden="true"
               />
             )}
           </button>
+
+          {isWidget && (
+            <>
+              <Link
+                href="/asistan"
+                onClick={() => onClose?.()}
+                className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:border-border-strong transition-colors"
+                aria-label="Tam ekran aç"
+                title="Tam ekran aç"
+              >
+                <svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  strokeWidth={1.75}
+                  stroke="currentColor"
+                  className="h-3.5 w-3.5"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"
+                  />
+                </svg>
+              </Link>
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-foreground-secondary hover:text-foreground hover:border-border-strong transition-colors cursor-pointer"
+                  aria-label="Sohbeti kapat"
+                  title="Kapat"
+                >
+                  <CloseIcon className="h-4 w-4" />
+                </button>
+              )}
+            </>
+          )}
         </div>
       </header>
 
       {/* Mesaj Alanı */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5 space-y-4">
+      <div
+        className={`flex-1 overflow-y-auto space-y-4 ${
+          isWidget ? "px-3.5 py-3.5" : "px-4 py-4 sm:px-6 sm:py-5"
+        }`}
+      >
         {!hasAnyVisibleMessages ? (
-          <div className="min-h-full flex flex-col items-center justify-center py-4">
-            <div className="w-full max-w-2xl space-y-6">
-              <div className="space-y-1.5 text-left sm:text-center">
-                <h2 className="text-lg sm:text-xl font-semibold text-foreground tracking-tight">
+          <div className="min-h-full flex flex-col items-center justify-center py-2">
+            <div className={`w-full max-w-2xl ${isWidget ? "space-y-4" : "space-y-6"}`}>
+              <div className={`space-y-1 text-left ${isWidget ? "" : "sm:text-center"}`}>
+                <h2
+                  className={`font-semibold text-foreground tracking-tight ${
+                    isWidget ? "text-base" : "text-lg sm:text-xl"
+                  }`}
+                >
                   Ne yapmak istersin, {effectiveProfileName}?
                 </h2>
-                <p className="text-sm text-muted">
+                <p className={`text-muted ${isWidget ? "text-xs" : "text-sm"}`}>
                   Gider, ölçüm, kalori, alışveriş veya takvim için yaz ya da konuş
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div
+                className={`grid gap-2.5 ${
+                  isWidget ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 sm:gap-3"
+                }`}
+              >
                 {QUICK_PROMPTS.map((qp) => {
                   const mod = MODULE_META[qp.module];
                   return (
@@ -996,7 +1079,9 @@ export function HaneAsistanView() {
                       key={qp.title}
                       type="button"
                       onClick={() => sendToAssistant(qp.prompt)}
-                      className="p-4 rounded-xl border border-border bg-surface-raised/60 hover:bg-surface-raised hover:border-border-strong transition-colors text-left cursor-pointer space-y-1.5"
+                      className={`rounded-xl border border-border bg-surface-raised/60 hover:bg-surface-raised hover:border-border-strong transition-colors text-left cursor-pointer space-y-1 ${
+                        isWidget ? "p-3" : "p-4 space-y-1.5"
+                      }`}
                     >
                       <div className="flex items-center gap-2 text-sm font-medium text-foreground">
                         <span className="w-4 h-4 text-foreground-secondary shrink-0 flex items-center justify-center">
@@ -1004,7 +1089,7 @@ export function HaneAsistanView() {
                         </span>
                         <span>{qp.title}</span>
                       </div>
-                      <p className="text-[13px] text-muted leading-snug line-clamp-2">
+                      <p className="text-[12px] sm:text-[13px] text-muted leading-snug line-clamp-2">
                         {qp.prompt}
                       </p>
                     </button>
@@ -1126,7 +1211,7 @@ export function HaneAsistanView() {
       {/* Asistan Ayarları Modalı (Otomatik Kayıt + Gemini API Anahtarı) */}
       {isSettingsOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-foreground/40 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
         >

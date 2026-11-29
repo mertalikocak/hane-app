@@ -97,15 +97,16 @@ export function TaksitSimpleView() {
     );
     const dahilOlanlar = taksitler.filter((t) => aktifKartIdSet.has(t.kartId));
     const aktifler = dahilOlanlar.filter((t) => t.odenenTaksit < t.toplamTaksit);
+    const buAyOdenenler = aktifler.filter((t) => !t.sonrakiAyBaslayacak);
 
-    const toplamAylik = aktifler.reduce((s, t) => s + t.aylikTutar, 0);
-    const mertBireysel = aktifler
+    const toplamAylik = buAyOdenenler.reduce((s, t) => s + t.aylikTutar, 0);
+    const mertBireysel = buAyOdenenler
       .filter((t) => t.sahip === "mert")
       .reduce((s, t) => s + t.aylikTutar, 0);
-    const havsaBireysel = aktifler
+    const havsaBireysel = buAyOdenenler
       .filter((t) => t.sahip === "havsa")
       .reduce((s, t) => s + t.aylikTutar, 0);
-    const ortakAylik = aktifler
+    const ortakAylik = buAyOdenenler
       .filter((t) => t.sahip === "ortak")
       .reduce((s, t) => s + t.aylikTutar, 0);
 
@@ -174,10 +175,14 @@ export function TaksitSimpleView() {
   const renderTaksitRow = (taksit: TaksitKalemi, showKartBadge: boolean) => {
     const kart = kartlar.find((k) => k.id === taksit.kartId);
     const vade = hesaplaTaksitVadesi(kart, taksit);
+    const isSonrakiAy = Boolean(taksit.sonrakiAyBaslayacak) && !vade.tamamlandi;
     const yuzde = Math.min(
       100,
       Math.round((taksit.odenenTaksit / taksit.toplamTaksit) * 100)
     );
+    const satinAlmaLabel = taksit.satinAlmaTarihi
+      ? taksit.satinAlmaTarihi.split("-").reverse().join(".")
+      : null;
 
     return (
       <div
@@ -185,6 +190,8 @@ export function TaksitSimpleView() {
         className={`p-3 sm:p-4 rounded-xl border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 transition ${
           vade.tamamlandi
             ? "opacity-60 bg-surface-raised/50 border-border"
+            : isSonrakiAy
+            ? "border-dashed border-amber-500/35 bg-surface-raised/35"
             : "border-border hover:border-border-strong"
         }`}
       >
@@ -217,17 +224,33 @@ export function TaksitSimpleView() {
               </span>
             )}
 
+            {isSonrakiAy && (
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 shrink-0">
+                ⏳ Taksitlendirmesi sonraki ay başlayacak
+              </span>
+            )}
+
+            {satinAlmaLabel && (
+              <span className="text-[10px] text-muted tabular-nums shrink-0">
+                Alım: {satinAlmaLabel}
+              </span>
+            )}
+
             {vade.tamamlandi ? (
               <span className="ds-badge ds-badge-success text-[10px]">✓ Bitti</span>
             ) : (
-              <span className="text-[11px] font-semibold text-muted tabular-nums">
+              <span
+                className={`text-[11px] font-semibold text-muted tabular-nums ${
+                  isSonrakiAy ? "opacity-50" : ""
+                }`}
+              >
                 Kalan: <strong className="text-foreground">{vade.kalanTaksit} ay</strong> ({paraFormat(vade.kalanTutar)})
               </span>
             )}
           </div>
 
           {/* İnce İlerleme Barı */}
-          <div className="flex items-center gap-2.5 max-w-md">
+          <div className={`flex items-center gap-2.5 max-w-md ${isSonrakiAy ? "opacity-50" : ""}`}>
             <div className="flex-1 h-1.5 rounded-full bg-surface-raised overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
@@ -244,7 +267,7 @@ export function TaksitSimpleView() {
 
         {/* Sağ: Aylık Tutar, Sayaç (- / +1) ve Düzenle/Sil */}
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-border shrink-0">
-          <div className="text-left sm:text-right min-w-0">
+          <div className={`text-left sm:text-right min-w-0 ${isSonrakiAy ? "opacity-50" : ""}`}>
             <span className="text-sm sm:text-base font-extrabold text-foreground tabular-nums block leading-tight">
               {paraFormat(taksit.aylikTutar)}
               <span className="text-[10px] font-normal text-muted"> /ay</span>
@@ -256,7 +279,11 @@ export function TaksitSimpleView() {
 
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Kompakt Taksit Sayacı */}
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-raised border border-border">
+            <div
+              className={`flex items-center gap-1 p-1 rounded-xl bg-surface-raised border border-border ${
+                isSonrakiAy ? "opacity-50" : ""
+              }`}
+            >
               <button
                 type="button"
                 disabled={taksit.odenenTaksit <= 0}
@@ -280,7 +307,11 @@ export function TaksitSimpleView() {
                   refreshData();
                 }}
                 className="h-7 px-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover disabled:opacity-30 cursor-pointer"
-                title="1 taksit ödendi işaretle"
+                title={
+                  isSonrakiAy
+                    ? "Taksitlendirmeyi bu aya başlat (0 olarak aktif et)"
+                    : "1 taksit ödendi işaretle"
+                }
               >
                 +1
               </button>
@@ -592,7 +623,9 @@ export function TaksitSimpleView() {
               const aktifTaksitler = buKartaAitTaksitler.filter(
                 (t) => t.odenenTaksit < t.toplamTaksit
               );
-              const kartAylik = aktifTaksitler.reduce((s, t) => s + t.aylikTutar, 0);
+              const kartAylik = aktifTaksitler
+                .filter((t) => !t.sonrakiAyBaslayacak)
+                .reduce((s, t) => s + t.aylikTutar, 0);
               const kartKalanBorc = aktifTaksitler.reduce(
                 (s, t) => s + (t.toplamTaksit - t.odenenTaksit) * t.aylikTutar,
                 0

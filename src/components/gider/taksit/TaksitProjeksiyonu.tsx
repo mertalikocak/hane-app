@@ -84,14 +84,16 @@ export function TaksitProjeksiyonu({ taksitler, kartlar }: TaksitProjeksiyonuPro
 
       dahilOlanTaksitler.forEach((t) => {
         const kalanTaksit = t.toplamTaksit - t.odenenTaksit;
+        if (t.sonrakiAyBaslayacak && offset === 0) return;
+        const effectiveOffset = t.sonrakiAyBaslayacak ? offset - 1 : offset;
         // Eğer bu ay hala ödeniyorsa
-        if (kalanTaksit > offset) {
+        if (kalanTaksit > effectiveOffset) {
           toplamTutar += t.aylikTutar;
           if (t.sahip === "mert") mertBireysel += t.aylikTutar;
           else if (t.sahip === "havsa") havsaBireysel += t.aylikTutar;
           else if (t.sahip === "ortak") ortak += t.aylikTutar;
 
-          const buAyBitiyor = kalanTaksit === offset + 1;
+          const buAyBitiyor = kalanTaksit === effectiveOffset + 1;
           if (buAyBitiyor) {
             bitenUrunler.push(t.urunAdi);
           }
@@ -100,7 +102,7 @@ export function TaksitProjeksiyonu({ taksitler, kartlar }: TaksitProjeksiyonuPro
             urunAdi: t.urunAdi,
             aylikTutar: t.aylikTutar,
             sahip: t.sahip,
-            kacinciTaksit: t.odenenTaksit + offset + 1,
+            kacinciTaksit: t.odenenTaksit + effectiveOffset + 1,
             toplamTaksit: t.toplamTaksit,
             buAyBitiyor,
           });

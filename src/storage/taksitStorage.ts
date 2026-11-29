@@ -186,11 +186,50 @@ export function deleteTaksit(id: string): boolean {
   return true;
 }
 
-/** Taksit sayısını 1 artırır (+1 taksit ödendi) */
+/** Bugünün yerel tarihini YYYY-MM-DD formatında döner */
+export function bugununTarihiISO(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+/**
+ * Satın alma tarihi bu ayın ekstre kesim gününden sonraysa true döner.
+ * Örn: Ekstre kesim günü 22, bugün Kasım 29, satın alma 23 Kasım -> true (sonraki ay başlar).
+ * Geçen ayın 25'i (Ekim 25) Kasım 22 ekstresine girdiğinden -> false.
+ */
+export function satinAlmaEkstredenSonraMi(
+  satinAlmaTarihi: string | undefined,
+  ekstreGunu: number | undefined
+): boolean {
+  if (!satinAlmaTarihi || !ekstreGunu) return false;
+  const parts = satinAlmaTarihi.split("-").map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return false;
+  const [yil, ay, gun] = parts;
+  const satinAlmaDate = new Date(yil, ay - 1, gun);
+  satinAlmaDate.setHours(0, 0, 0, 0);
+
+  const today = new Date();
+  const currentYear = today.getFullYear();
+  const currentMonth = today.getMonth();
+  const ayinSonGunu = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const clampedEkstreGunu = Math.min(ayinSonGunu, Math.max(1, ekstreGunu));
+  const buAyinEkstresi = new Date(currentYear, currentMonth, clampedEkstreGunu);
+  buAyinEkstresi.setHours(0, 0, 0, 0);
+
+  return satinAlmaDate.getTime() > buAyinEkstresi.getTime();
+}
+
+/** Taksit sayısını 1 artırır (+1 taksit ödendi; sonraki ay başlayacak ise sadece aktif eder) */
 export function incrementTaksit(id: string): TaksitKalemi | null {
   const taksitler = getTaksitler();
   const item = taksitler.find((t) => t.id === id);
   if (!item || item.odenenTaksit >= item.toplamTaksit) return null;
+  if (item.sonrakiAyBaslayacak) {
+    return updateTaksit(id, { sonrakiAyBaslayacak: false });
+  }
   return updateTaksit(id, { odenenTaksit: item.odenenTaksit + 1 });
 }
 
@@ -202,7 +241,7 @@ export function decrementTaksit(id: string): TaksitKalemi | null {
   return updateTaksit(id, { odenenTaksit: item.odenenTaksit - 1 });
 }
 
-/** Bir karta ait tüm devam eden taksitleri 1 ay ilerletir (+1 taksit ödendi) */
+/** Bir karta ait tüm devam eden taksitleri 1 ay ilerletir (+1 taksit ödendi; sonraki ay başlayacak olanların notu kalkar, ödenen 0 kalır) */
 export function incrementAllTaksitlerForKart(kartId: string): number {
   const taksitler = getTaksitler();
   let updatedCount = 0;
@@ -211,6 +250,13 @@ export function incrementAllTaksitlerForKart(kartId: string): number {
   const nextList = taksitler.map((item) => {
     if (item.kartId === kartId && item.odenenTaksit < item.toplamTaksit) {
       updatedCount++;
+      if (item.sonrakiAyBaslayacak) {
+        return {
+          ...item,
+          sonrakiAyBaslayacak: false,
+          updatedAt: now,
+        };
+      }
       return {
         ...item,
         odenenTaksit: item.odenenTaksit + 1,
@@ -280,6 +326,15 @@ export function hesaplaTaksitVadesi(kart: TaksitKarti | undefined, taksit: Taksi
   } else {
     // Bu ayki son ödeme geçti, sıradaki son ödeme bir sonraki aydır
     siradakiTarih = new Date(currentYear, currentMonth + sonOdemeAyOfseti + 1, sonOdemeGunu);
+  }
+
+  // Sonraki ay başlayacak taksitlerde ilk ödeme bir sonraki döneme kayar
+  if (taksit.sonrakiAyBaslayacak) {
+    siradakiTarih = new Date(
+      siradakiTarih.getFullYear(),
+      siradakiTarih.getMonth() + 1,
+      sonOdemeGunu
+    );
   }
 
   // Sıradaki son ödemeye kaç gün kaldı?

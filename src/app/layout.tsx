@@ -7,6 +7,7 @@ import { ServiceWorkerRegister } from "@/components/navigation/ServiceWorkerRegi
 import { ProfileProvider } from "@/context/ProfileContext";
 import { GlobalProfileModal } from "@/components/profile/GlobalProfileModal";
 import { QuickActionLauncher } from "@/components/quick-action/QuickActionLauncher";
+import { FloatingAssistantWidget } from "@/components/assistant/FloatingAssistantWidget";
 import "./globals.css";
 
 const inter = Inter({
@@ -83,6 +84,7 @@ export default function RootLayout({
             </div>
             <GlobalProfileModal />
             <QuickActionLauncher />
+            <FloatingAssistantWidget />
           </ProfileProvider>
         </CloudSyncProvider>
       </body>

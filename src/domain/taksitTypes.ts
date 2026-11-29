@@ -43,6 +43,8 @@ export interface TaksitKalemi {
   sahip: TaksitSahibi;
   kategori?: TaksitKategori;
   baslangicTarihi?: string; // YYYY-MM veya YYYY-MM-DD
+  satinAlmaTarihi?: string; // YYYY-MM-DD (Satın alma tarihi)
+  sonrakiAyBaslayacak?: boolean; // Satın alma ekstre kesiminden sonraysa sonraki ay başlar
   notlar?: string;
   createdAt: string;
   updatedAt?: string;
