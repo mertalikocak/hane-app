@@ -4,10 +4,11 @@ import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { HaneGiderSimpleView } from "@/components/gider/simple/HaneGiderSimpleView";
 import { TaksitSimpleView } from "@/components/gider/simple/TaksitSimpleView";
+import { KotaSimpleView } from "@/components/gider/simple/KotaSimpleView";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { WalletIcon } from "@/components/ui/Icons";
 
-type GiderTab = "butce" | "taksit";
+type GiderTab = "butce" | "taksit" | "kota";
 
 function GiderContent() {
   const searchParams = useSearchParams();
@@ -15,12 +16,14 @@ function GiderContent() {
 
   const tabParam = searchParams.get("tab");
   const [activeTab, setActiveTab] = useState<GiderTab>(
-    tabParam === "taksit" ? "taksit" : "butce"
+    tabParam === "taksit" ? "taksit" : tabParam === "kota" ? "kota" : "butce"
   );
 
   useEffect(() => {
     if (tabParam === "taksit") {
       setActiveTab("taksit");
+    } else if (tabParam === "kota") {
+      setActiveTab("kota");
     } else {
       setActiveTab("butce");
     }
@@ -30,6 +33,8 @@ function GiderContent() {
     setActiveTab(newTab);
     if (newTab === "taksit") {
       router.push("/gider?tab=taksit", { scroll: false });
+    } else if (newTab === "kota") {
+      router.push("/gider?tab=kota", { scroll: false });
     } else {
       router.push("/gider", { scroll: false });
     }
@@ -40,11 +45,19 @@ function GiderContent() {
       <PageHeader
         badge="Hane Gider"
         icon={<WalletIcon className="h-3.5 w-3.5" />}
-        title={activeTab === "butce" ? "Ev Giderleri & Aylık Bütçe" : "Kredi Kartı Taksit Takibi"}
+        title={
+          activeTab === "butce"
+            ? "Ev Giderleri & Aylık Bütçe"
+            : activeTab === "taksit"
+            ? "Kredi Kartı Taksit Takibi"
+            : "Aylık Kota & Kategori Takibi"
+        }
         subtitle={
           activeTab === "butce"
             ? "Tek ekranda tüm kartlar, harcamalar ve ay sonu mahsuplaşma hesabı."
-            : "Taksitlerinizi ve kalan vadelerinizi tek bakışta takip edin."
+            : activeTab === "taksit"
+            ? "Taksitlerinizi ve kalan vadelerinizi tek bakışta takip edin."
+            : "Toplam kotanızı, başlangıç taksitinizi ve kategori harcama limitlerinizi yönetin."
         }
         actions={
           <div className="flex w-full sm:w-auto items-center rounded-xl border border-border bg-surface p-1 shadow-xs">
@@ -74,11 +87,30 @@ function GiderContent() {
               <span>💳</span>
               <span>Taksitler</span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => handleTabChange("kota")}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
+                activeTab === "kota"
+                  ? "bg-primary text-primary-foreground shadow-xs"
+                  : "text-foreground-secondary hover:text-foreground"
+              }`}
+            >
+              <span>🎯</span>
+              <span>Kota</span>
+            </button>
           </div>
         }
       />
 
-      {activeTab === "butce" ? <HaneGiderSimpleView /> : <TaksitSimpleView />}
+      {activeTab === "butce" ? (
+        <HaneGiderSimpleView />
+      ) : activeTab === "taksit" ? (
+        <TaksitSimpleView />
+      ) : (
+        <KotaSimpleView />
+      )}
     </div>
   );
 }
