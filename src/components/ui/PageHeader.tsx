@@ -57,7 +57,7 @@ export function PageHeader({
         </div>
 
         {resolvedActions && (
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0 shrink-0">
             {resolvedActions}
           </div>
         )}

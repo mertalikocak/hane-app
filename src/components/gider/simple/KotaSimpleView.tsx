@@ -409,13 +409,13 @@ export function KotaSimpleView() {
   const isCurrentPeriod = seciliDonemAnahtari === guncelAktifAnahtar;
 
   return (
-    <div className="space-y-5 animate-in fade-in duration-150">
+    <div className="space-y-5 animate-in fade-in duration-150 w-full min-w-0">
       {/* Toast */}
       {toastMesaj && (
         <div className="p-3.5 rounded-2xl bg-success-bg border border-success-border flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 font-semibold text-foreground">
+          <div className="flex items-center gap-2 font-semibold text-foreground min-w-0">
             <span>✅</span>
-            <span>{toastMesaj}</span>
+            <span className="break-words">{toastMesaj}</span>
           </div>
           <button
             type="button"
@@ -428,9 +428,9 @@ export function KotaSimpleView() {
       )}
 
       {/* 1. DÖNEM & YENİLEME GÜNÜ ÇUBUĞU */}
-      <div className="ds-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
-        <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-          <div className="inline-flex flex-1 sm:flex-initial items-center justify-between p-1 rounded-xl bg-surface-raised border border-border">
+      <div className="ds-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 min-w-0">
+        <div className="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto min-w-0">
+          <div className="flex flex-1 sm:flex-initial min-w-0 items-center justify-between p-1 rounded-xl bg-surface-raised border border-border">
             <button
               type="button"
               onClick={() =>
@@ -441,7 +441,7 @@ export function KotaSimpleView() {
             >
               <ChevronLeftIcon className="h-4 w-4" />
             </button>
-            <div className="px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-bold text-foreground text-center flex items-center justify-center gap-1.5 min-w-0">
+            <div className="px-2 sm:px-3 py-1 text-xs sm:text-sm font-bold text-foreground text-center flex items-center justify-center gap-1.5 min-w-0 flex-1">
               <CalendarIcon className="h-3.5 w-3.5 text-primary shrink-0" />
               <span className="truncate">
                 {donemTarihAraligiEtiketi(seciliDonemAnahtari, depo.yenilemeGunu)}
@@ -471,10 +471,10 @@ export function KotaSimpleView() {
         </div>
 
         {/* Yenileme Günü Seçici */}
-        <div className="flex items-center justify-between sm:justify-end gap-2">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto min-w-0">
           <label
             htmlFor="kota-yenileme-gunu"
-            className="text-xs font-semibold text-muted whitespace-nowrap"
+            className="text-xs font-semibold text-muted whitespace-nowrap shrink-0"
           >
             Yenileme Günü:
           </label>
@@ -482,7 +482,7 @@ export function KotaSimpleView() {
             id="kota-yenileme-gunu"
             value={depo.yenilemeGunu}
             onChange={(e) => handleYenilemeGunuDegistir(Number(e.target.value))}
-            className="field h-9 w-auto py-1 px-3 text-xs font-bold"
+            className="field h-9 w-auto max-w-full min-w-0 py-1 px-3 text-xs font-bold"
           >
             {Array.from({ length: 31 }, (_, i) => i + 1).map((gun) => (
               <option key={gun} value={gun}>
@@ -553,12 +553,12 @@ export function KotaSimpleView() {
       </div>
 
       {/* 3. KOTA & BAŞLANGIÇ TAKSİTİ AYARLAMA + HIZLI HARCAMA GİRİŞİ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start min-w-0">
         <form
           onSubmit={handleKotaKaydet}
-          className="ds-card p-4 lg:col-span-5 space-y-3"
+          className="ds-card p-3.5 sm:p-4 lg:col-span-5 space-y-3 min-w-0"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
               🎯 Kota &amp; Başlangıç Taksiti
             </h3>
@@ -567,9 +567,9 @@ export function KotaSimpleView() {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted block">
+          <div className="grid grid-cols-2 gap-2.5 min-w-0">
+            <div className="space-y-1 min-w-0">
+              <label className="text-[11px] font-semibold text-muted block truncate">
                 Toplam Kota (₺)
               </label>
               <input
@@ -578,12 +578,12 @@ export function KotaSimpleView() {
                 value={kotaInput}
                 onChange={(e) => setKotaInput(e.target.value)}
                 placeholder="50000"
-                className="field h-9 text-xs font-bold tabular-nums"
+                className="field w-full min-w-0 h-9 text-xs font-bold tabular-nums"
               />
             </div>
 
-            <div className="space-y-1">
-              <label className="text-[11px] font-semibold text-muted block">
+            <div className="space-y-1 min-w-0">
+              <label className="text-[11px] font-semibold text-muted block truncate">
                 Başlangıç Taksiti (₺)
               </label>
               <input
@@ -592,7 +592,7 @@ export function KotaSimpleView() {
                 value={taksitInput}
                 onChange={(e) => setTaksitInput(e.target.value)}
                 placeholder="15000"
-                className="field h-9 text-xs font-bold tabular-nums"
+                className="field w-full min-w-0 h-9 text-xs font-bold tabular-nums"
               />
             </div>
           </div>
@@ -602,7 +602,7 @@ export function KotaSimpleView() {
           )}
 
           <div className="flex items-center justify-between gap-2 pt-0.5">
-            <span className="text-[11px] text-muted leading-snug">
+            <span className="text-[11px] text-muted leading-snug min-w-0">
               Başlangıç taksiti artarsa kategori limitleri aynı oranda düşer.
             </span>
             <button
@@ -617,9 +617,9 @@ export function KotaSimpleView() {
         {/* Hızlı Harcama Ekle */}
         <form
           onSubmit={handleHizliHarcamaEkle}
-          className="ds-card p-4 lg:col-span-7 space-y-3"
+          className="ds-card p-3.5 sm:p-4 lg:col-span-7 space-y-3 min-w-0"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <h3 className="text-xs font-bold uppercase tracking-wider text-foreground">
               💸 Harcama Ekle
             </h3>
@@ -633,12 +633,12 @@ export function KotaSimpleView() {
               Harcama girebilmek için aşağıdan önce bir kategori oluşturun.
             </div>
           ) : (
-            <div className="space-y-2">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="space-y-2 min-w-0">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 min-w-0">
                 <select
                   value={harcamaKatId}
                   onChange={(e) => setHarcamaKatId(e.target.value)}
-                  className="field h-9 py-1 text-xs font-semibold"
+                  className="field w-full min-w-0 h-9 py-1 text-xs font-semibold"
                 >
                   {donem.kategoriler.map((k) => (
                     <option key={k.id} value={k.id}>
@@ -652,29 +652,29 @@ export function KotaSimpleView() {
                   value={harcamaKartAdi}
                   onChange={(e) => setHarcamaKartAdi(e.target.value)}
                   placeholder="Kart (Örn: Garanti, Nakit)"
-                  className="field h-9 text-xs"
+                  className="field w-full min-w-0 h-9 text-xs"
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <div className="sm:col-span-7">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 min-w-0">
+                <div className="sm:col-span-7 min-w-0">
                   <input
                     type="text"
                     value={harcamaAciklama}
                     onChange={(e) => setHarcamaAciklama(e.target.value)}
                     placeholder="Örn: Sushi"
-                    className="field h-9 text-xs"
+                    className="field w-full min-w-0 h-9 text-xs"
                   />
                 </div>
 
-                <div className="sm:col-span-5 flex gap-1.5">
+                <div className="sm:col-span-5 flex gap-1.5 min-w-0">
                   <input
                     type="text"
                     inputMode="decimal"
                     value={harcamaTutar}
                     onChange={(e) => setHarcamaTutar(e.target.value)}
                     placeholder="Tutar (₺)"
-                    className="field h-9 text-xs font-bold tabular-nums flex-1 min-w-0"
+                    className="field h-9 text-xs font-bold tabular-nums flex-1 min-w-0 w-full"
                   />
                   <button
                     type="submit"
@@ -720,9 +720,9 @@ export function KotaSimpleView() {
         {showNewCategoryForm && (
           <form
             onSubmit={handleKategoriEkle}
-            className="ds-card p-4 space-y-2.5 border-primary/40 animate-in fade-in duration-150"
+            className="ds-card p-3.5 sm:p-4 space-y-2.5 border-primary/40 animate-in fade-in duration-150 min-w-0"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs font-bold text-foreground">
                 Yeni Kategori Oluştur
               </span>
@@ -731,27 +731,27 @@ export function KotaSimpleView() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
-              <div className="sm:col-span-6">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 min-w-0">
+              <div className="sm:col-span-6 min-w-0">
                 <input
                   type="text"
                   value={yeniKatAd}
                   onChange={(e) => setYeniKatAd(e.target.value)}
                   placeholder="Kategori adı (Örn: Mutfak, Eğlence, İhtiyaç)"
-                  className="field h-9 text-xs"
+                  className="field w-full min-w-0 h-9 text-xs"
                 />
               </div>
-              <div className="sm:col-span-4">
+              <div className="sm:col-span-4 min-w-0">
                 <input
                   type="text"
                   inputMode="decimal"
                   value={yeniKatLimit}
                   onChange={(e) => setYeniKatLimit(e.target.value)}
                   placeholder={`Limit (₺) — En fazla ${dagitilmamisKota}`}
-                  className="field h-9 text-xs font-bold tabular-nums"
+                  className="field w-full min-w-0 h-9 text-xs font-bold tabular-nums"
                 />
               </div>
-              <div className="sm:col-span-2 flex gap-1.5">
+              <div className="sm:col-span-2 flex gap-1.5 min-w-0">
                 <button
                   type="submit"
                   className="primary-button h-9 flex-1 text-xs font-semibold"
@@ -803,20 +803,20 @@ export function KotaSimpleView() {
               return (
                 <div
                   key={kat.id}
-                  className={`ds-card p-4 flex flex-col justify-between gap-3 ${
+                  className={`ds-card p-3.5 sm:p-4 flex flex-col justify-between gap-3 min-w-0 ${
                     asildi ? "border-danger/40" : ""
                   }`}
                 >
-                  <div className="space-y-2.5">
+                  <div className="space-y-2.5 min-w-0">
                     {/* Kart Üst Başlık veya Düzenleme Modu */}
                     {isEditing ? (
-                      <div className="space-y-2 p-2.5 rounded-xl bg-surface-raised border border-border">
+                      <div className="space-y-2 p-2.5 rounded-xl bg-surface-raised border border-border min-w-0">
                         <input
                           type="text"
                           value={editKatAd}
                           onChange={(e) => setEditKatAd(e.target.value)}
                           placeholder="Kategori adı"
-                          className="field h-8 text-xs font-semibold"
+                          className="field w-full min-w-0 h-8 text-xs font-semibold"
                         />
                         <input
                           type="text"
@@ -824,7 +824,7 @@ export function KotaSimpleView() {
                           value={editKatLimit}
                           onChange={(e) => setEditKatLimit(e.target.value)}
                           placeholder="Limit (₺)"
-                          className="field h-8 text-xs font-bold tabular-nums"
+                          className="field w-full min-w-0 h-8 text-xs font-bold tabular-nums"
                         />
                         {editKatError && (
                           <p className="text-[11px] font-medium text-danger">
@@ -938,14 +938,14 @@ export function KotaSimpleView() {
                     {isInlineAdding ? (
                       <form
                         onSubmit={(e) => handleInlineHarcamaEkle(e, kat.id)}
-                        className="p-2 rounded-xl bg-surface-raised border border-border space-y-1.5"
+                        className="p-2 rounded-xl bg-surface-raised border border-border space-y-1.5 min-w-0"
                       >
                         <input
                           type="text"
                           value={inlineKartAdi}
                           onChange={(e) => setInlineKartAdi(e.target.value)}
                           placeholder="Kart (Örn: Garanti, Nakit)"
-                          className="field h-8 text-xs"
+                          className="field w-full min-w-0 h-8 text-xs"
                         />
                         <input
                           type="text"
@@ -953,9 +953,9 @@ export function KotaSimpleView() {
                           value={inlineAciklama}
                           onChange={(e) => setInlineAciklama(e.target.value)}
                           placeholder="Açıklama (Örn: Sushi)"
-                          className="field h-8 text-xs"
+                          className="field w-full min-w-0 h-8 text-xs"
                         />
-                        <div className="flex gap-1.5">
+                        <div className="flex gap-1.5 min-w-0">
                           <input
                             type="text"
                             inputMode="decimal"
@@ -963,7 +963,7 @@ export function KotaSimpleView() {
                             value={inlineTutar}
                             onChange={(e) => setInlineTutar(e.target.value)}
                             placeholder="Tutar (₺)"
-                            className="field h-8 text-xs font-bold tabular-nums flex-1"
+                            className="field h-8 text-xs font-bold tabular-nums flex-1 min-w-0 w-full"
                           />
                           <button
                             type="submit"

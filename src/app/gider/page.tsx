@@ -60,45 +60,45 @@ function GiderContent() {
             : "Toplam kotanızı, başlangıç taksitinizi ve kategori harcama limitlerinizi yönetin."
         }
         actions={
-          <div className="flex w-full sm:w-auto items-center rounded-xl border border-border bg-surface p-1 shadow-xs">
+          <div className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto items-center rounded-xl border border-border bg-surface p-1 shadow-xs">
             <button
               type="button"
               onClick={() => handleTabChange("butce")}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
+              className={`min-w-0 flex items-center justify-center gap-1 sm:gap-2 rounded-lg px-1.5 sm:px-3.5 py-2 text-[11px] sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
                 activeTab === "butce"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-foreground-secondary hover:text-foreground"
               }`}
             >
-              <span>📊</span>
-              <span className="sm:hidden">Aylık Gider</span>
-              <span className="hidden sm:inline">Aylık Gider & Mahsuplaşma</span>
+              <span className="shrink-0">📊</span>
+              <span className="sm:hidden truncate">Aylık Gider</span>
+              <span className="hidden sm:inline truncate">Aylık Gider & Mahsuplaşma</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleTabChange("taksit")}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
+              className={`min-w-0 flex items-center justify-center gap-1 sm:gap-2 rounded-lg px-1.5 sm:px-3.5 py-2 text-[11px] sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
                 activeTab === "taksit"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-foreground-secondary hover:text-foreground"
               }`}
             >
-              <span>💳</span>
-              <span>Taksitler</span>
+              <span className="shrink-0">💳</span>
+              <span className="truncate">Taksitler</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleTabChange("kota")}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2 rounded-lg px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
+              className={`min-w-0 flex items-center justify-center gap-1 sm:gap-2 rounded-lg px-1.5 sm:px-3.5 py-2 text-[11px] sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
                 activeTab === "kota"
                   ? "bg-primary text-primary-foreground shadow-xs"
                   : "text-foreground-secondary hover:text-foreground"
               }`}
             >
-              <span>🎯</span>
-              <span>Kota</span>
+              <span className="shrink-0">🎯</span>
+              <span className="truncate">Kota</span>
             </button>
           </div>
         }
